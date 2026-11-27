@@ -1,0 +1,332 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} | CineBook Shows{% endblock %}
+
+{% block content %}
+
+<style>
+    .shows-page {
+        padding-bottom: 40px;
+    }
+
+    .shows-hero {
+        background:
+            radial-gradient(circle at top right, rgba(255,193,7,.13), transparent 40%),
+            linear-gradient(135deg, #191920, #0d0d12);
+        padding: 45px 35px;
+        border-radius: 22px;
+        border: 1px solid rgba(255,255,255,.08);
+        margin-bottom: 35px;
+    }
+
+    .shows-hero h1 {
+        color: white;
+        font-weight: 800;
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+
+    .shows-hero h1 span {
+        color: #ffc107;
+    }
+
+    .shows-hero p {
+        color: #aaa;
+        line-height: 1.8;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #ffc107;
+        text-decoration: none;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        color: #ffda55;
+    }
+
+    .shows-section-title {
+        font-weight: 700;
+        color: white;
+        margin-bottom: 25px;
+    }
+
+    .show-card {
+        background: #15151b;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 18px;
+        padding: 28px;
+        margin-bottom: 22px;
+        transition: .3s;
+    }
+
+    .show-card:hover {
+        border-color: rgba(255,193,7,.45);
+        transform: translateY(-3px);
+    }
+
+    .theatre-name {
+        color: #ffc107;
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .show-details-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .show-detail {
+        background: #0d0d12;
+        border: 1px solid rgba(255,255,255,.05);
+        border-radius: 12px;
+        padding: 15px;
+    }
+
+    .show-detail-label {
+        display: block;
+        color: #888;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .show-detail-value {
+        color: white;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .select-seat-btn {
+        display: inline-block;
+        background: #ffc107;
+        color: #111;
+        text-decoration: none;
+        padding: 13px 25px;
+        border-radius: 10px;
+        font-weight: 700;
+        transition: .3s;
+    }
+
+    .select-seat-btn:hover {
+        background: #ffda55;
+        color: #111;
+        transform: translateY(-2px);
+    }
+
+    .empty-shows {
+        background: #15151b;
+        padding: 60px 25px;
+        text-align: center;
+        border-radius: 18px;
+        border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .empty-shows h3 {
+        color: #ffc107;
+        font-weight: 700;
+    }
+
+    .empty-shows p {
+        color: #aaa;
+    }
+
+    .empty-icon {
+        font-size: 55px;
+        margin-bottom: 20px;
+    }
+
+    .bottom-back-btn {
+        display: inline-block;
+        background: #25252b;
+        border: 1px solid #444;
+        color: white;
+        text-decoration: none;
+        padding: 12px 22px;
+        border-radius: 10px;
+        margin-top: 25px;
+        transition: .3s;
+    }
+
+    .bottom-back-btn:hover {
+        color: #ffc107;
+        border-color: #ffc107;
+    }
+
+    @media(max-width:768px) {
+        .shows-hero {
+            padding: 30px 20px;
+        }
+
+        .shows-hero h1 {
+            font-size: 30px;
+        }
+
+        .show-details-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .show-card {
+            padding: 20px;
+        }
+    }
+
+    @media(max-width:480px) {
+        .show-details-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<div class="shows-page">
+
+    <!-- BACK LINK -->
+
+    <a href="/movies/" class="back-link">
+        ← Back to Movies
+    </a>
+
+
+    <!-- HEADER -->
+
+    <section class="shows-hero">
+
+        <h1>
+            {{ movie.title }} <span>Shows</span>
+        </h1>
+
+        <p>
+            Choose your preferred cinema, date and showtime.
+            Select your seats and enjoy your movie.
+        </p>
+
+    </section>
+
+
+    <!-- AVAILABLE SHOWS -->
+
+    <h2 class="shows-section-title">
+        🎟 Available Showtimes
+    </h2>
+
+
+    {% if shows %}
+
+        {% for show in shows %}
+
+            <div class="show-card">
+
+                <!-- THEATRE -->
+
+                <h3 class="theatre-name">
+                    🎬 {{ show.screen.theatre.name }}
+                </h3>
+
+
+                <!-- SHOW DETAILS -->
+
+                <div class="show-details-grid">
+
+                    <div class="show-detail">
+
+                        <span class="show-detail-label">
+                            Screen
+                        </span>
+
+                        <span class="show-detail-value">
+                            {{ show.screen.name }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="show-detail">
+
+                        <span class="show-detail-label">
+                            Date
+                        </span>
+
+                        <span class="show-detail-value">
+                            {{ show.start_time|date:"d M Y" }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="show-detail">
+
+                        <span class="show-detail-label">
+                            Start Time
+                        </span>
+
+                        <span class="show-detail-value">
+                            {{ show.start_time|date:"h:i A" }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="show-detail">
+
+                        <span class="show-detail-label">
+                            End Time
+                        </span>
+
+                        <span class="show-detail-value">
+                            {{ show.end_time|date:"h:i A" }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SELECT SEATS -->
+
+                <a
+                    href="/bookings/select-seats/{{ show.id }}/"
+                    class="select-seat-btn"
+                >
+                    Select Seats →
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+
+    {% else %}
+
+        <div class="empty-shows">
+
+            <div class="empty-icon">
+                🎬
+            </div>
+
+            <h3>No Shows Available</h3>
+
+            <p>
+                There are currently no upcoming shows
+                for this movie.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- BACK BUTTON -->
+
+    <a href="/movies/" class="bottom-back-btn">
+        ← Back to Movies
+    </a>
+
+</div>
+
+{% endblock %}

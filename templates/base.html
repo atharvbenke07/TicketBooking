@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CineBook{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #0b0b0f;
+            color: #f5f5f5;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #111116;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-size: 26px;
+            font-weight: 800;
+            color: #ffc107 !important;
+        }
+
+        .navbar-brand span {
+            color: white;
+        }
+
+        .nav-link {
+            color: #ddd !important;
+            margin: 0 8px;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: #ffc107 !important;
+        }
+
+        .login-btn {
+            border: 1px solid #ffc107;
+            border-radius: 30px;
+            padding: 8px 18px !important;
+        }
+
+        .register-btn {
+            background: #ffc107;
+            color: #111 !important;
+            border-radius: 30px;
+            padding: 8px 18px !important;
+            font-weight: 600;
+        }
+
+        .register-btn:hover {
+            background: #ffda55;
+            color: #111 !important;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: #ddd;
+            font-family: inherit;
+            padding: 8px 12px;
+        }
+
+        .logout-btn:hover {
+            color: #ffc107;
+        }
+
+        .main-container {
+            min-height: 75vh;
+            padding-top: 30px;
+            padding-bottom: 40px;
+        }
+
+        .alert {
+            border-radius: 12px;
+        }
+
+        footer {
+            background: #111116;
+            border-top: 1px solid rgba(255,255,255,.08);
+            color: #aaa;
+            padding: 25px 0;
+            margin-top: 30px;
+        }
+
+        footer strong {
+            color: #ffc107;
+        }
+
+        @media(max-width: 991px) {
+            .nav-link {
+                margin: 5px 0;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand" href="/">
+            Cine<span>Book</span>
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMenu">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/movies/">Movies</a>
+                </li>
+
+                {% if user.is_authenticated %}
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/bookings/">My Bookings</a>
+                    </li>
+
+                    {% if user.is_staff %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/">Admin</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/bookings/admin-dashboard/">
+                                Dashboard
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/bookings/verify-ticket/">
+                                Verify Ticket
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="nav-item">
+                        <form method="POST" action="/accounts/logout/">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-btn">
+                                Logout
+                            </button>
+                        </form>
+                    </li>
+
+                {% else %}
+
+                    <li class="nav-item">
+                        <a class="nav-link login-btn ms-lg-2"
+                           href="/accounts/login/">
+                            Login
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link register-btn ms-lg-2"
+                           href="/accounts/register/">
+                            Register
+                        </a>
+                    </li>
+
+                {% endif %}
+
+            </ul>
+
+        </div>
+    </div>
+</nav>
+
+<div class="container main-container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+</div>
+
+<footer>
+    <div class="container text-center">
+        <p class="mb-1">
+            <strong>CineBook</strong> | Your Movie Booking Experience
+        </p>
+        <small>
+            &copy; 2026 CineBook. All rights reserved.
+        </small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

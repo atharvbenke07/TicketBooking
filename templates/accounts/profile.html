@@ -1,0 +1,204 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-dark text-white text-center py-4">
+                    <h2 class="mb-0">My Profile</h2>
+                    <p class="mb-0 mt-2">Manage your account information</p>
+                </div>
+
+                <div class="card-body p-4">
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Profile Image -->
+                    <div class="text-center mb-4">
+                        {% if profile.profile_image %}
+                            <img src="{{ profile.profile_image.url }}"
+                                 alt="Profile Image"
+                                 class="rounded-circle"
+                                 width="140"
+                                 height="140"
+                                 style="object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-secondary text-white
+                                        d-flex justify-content-center align-items-center
+                                        mx-auto"
+                                 style="width:140px;height:140px;">
+                                <span style="font-size:50px;">
+                                    {{ request.user.username|first|upper }}
+                                </span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Username -->
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ request.user.username }}"
+                                   readonly>
+                        </div>
+
+                        <!-- First Name -->
+                        <div class="mb-3">
+                            <label for="first_name" class="form-label">
+                                First Name
+                            </label>
+                            <input type="text"
+                                   name="first_name"
+                                   id="first_name"
+                                   class="form-control"
+                                   value="{{ request.user.first_name }}">
+                        </div>
+
+                        <!-- Last Name -->
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">
+                                Last Name
+                            </label>
+                            <input type="text"
+                                   name="last_name"
+                                   id="last_name"
+                                   class="form-control"
+                                   value="{{ request.user.last_name }}">
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label">
+                                Email Address
+                            </label>
+                            <input type="email"
+                                   name="email"
+                                   id="email"
+                                   class="form-control"
+                                   value="{{ request.user.email }}">
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">
+                                Phone Number
+                            </label>
+                            <input type="text"
+                                   name="phone"
+                                   id="phone"
+                                   class="form-control"
+                                   value="{{ profile.phone }}">
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div class="mb-3">
+                            <label for="date_of_birth" class="form-label">
+                                Date of Birth
+                            </label>
+                            <input type="date"
+                                   name="date_of_birth"
+                                   id="date_of_birth"
+                                   class="form-control"
+                                   value="{{ profile.date_of_birth|date:'Y-m-d' }}">
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="mb-3">
+                            <label for="gender" class="form-label">
+                                Gender
+                            </label>
+                            <select name="gender"
+                                    id="gender"
+                                    class="form-select">
+                                <option value="">Select Gender</option>
+
+                                <option value="male"
+                                    {% if profile.gender == "male" %}
+                                        selected
+                                    {% endif %}>
+                                    Male
+                                </option>
+
+                                <option value="female"
+                                    {% if profile.gender == "female" %}
+                                        selected
+                                    {% endif %}>
+                                    Female
+                                </option>
+
+                                <option value="other"
+                                    {% if profile.gender == "other" %}
+                                        selected
+                                    {% endif %}>
+                                    Other
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label for="address" class="form-label">
+                                Address
+                            </label>
+                            <textarea name="address"
+                                      id="address"
+                                      class="form-control"
+                                      rows="3">{{ profile.address }}</textarea>
+                        </div>
+
+                        <!-- Profile Image Upload -->
+                        <div class="mb-3">
+                            <label for="profile_image" class="form-label">
+                                Change Profile Image
+                            </label>
+                            <input type="file"
+                                   name="profile_image"
+                                   id="profile_image"
+                                   class="form-control"
+                                   accept="image/*">
+                        </div>
+
+                        <!-- Role -->
+                        <div class="mb-3">
+                            <label class="form-label">Account Role</label>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ profile.get_role_display }}"
+                                   readonly>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit"
+                                    class="btn btn-warning btn-lg">
+                                <i class="bi bi-save"></i>
+                                Save Profile
+                            </button>
+
+                            <a href="{% url 'accounts_dashboard' %}"
+                               class="btn btn-outline-dark">
+                                Back to Dashboard
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

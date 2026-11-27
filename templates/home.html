@@ -1,0 +1,371 @@
+
+{% extends "base.html" %}
+
+{% block title %}CineBook | Book Movie Tickets{% endblock %}
+
+{% block content %}
+
+<style>
+    .home-wrapper {
+        padding-bottom: 30px;
+    }
+
+    /* HERO SECTION */
+
+    .hero-section {
+        position: relative;
+        overflow: hidden;
+        padding: 90px 50px;
+        border-radius: 25px;
+        background:
+            radial-gradient(circle at 80% 20%, rgba(255,193,7,.15), transparent 40%),
+            linear-gradient(135deg, #18181e, #0d0d12);
+        border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .hero-content {
+        max-width: 700px;
+    }
+
+    .hero-badge {
+        display: inline-block;
+        color: #ffc107;
+        background: rgba(255,193,7,.12);
+        border: 1px solid rgba(255,193,7,.25);
+        padding: 8px 18px;
+        border-radius: 30px;
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+
+    .hero-section h1 {
+        font-size: 55px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 20px;
+        color: #fff;
+    }
+
+    .hero-section h1 span {
+        color: #ffc107;
+    }
+
+    .hero-section p {
+        color: #bbb;
+        font-size: 18px;
+        line-height: 1.8;
+        margin-bottom: 30px;
+    }
+
+    .hero-btn {
+        display: inline-block;
+        background: #ffc107;
+        color: #111;
+        text-decoration: none;
+        padding: 14px 30px;
+        border-radius: 12px;
+        font-weight: 700;
+        transition: .3s;
+        margin-right: 12px;
+    }
+
+    .hero-btn:hover {
+        background: #ffda55;
+        transform: translateY(-3px);
+        color: #111;
+    }
+
+    .hero-secondary {
+        display: inline-block;
+        border: 1px solid #777;
+        color: white;
+        text-decoration: none;
+        padding: 14px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+    .hero-secondary:hover {
+        border-color: #ffc107;
+        color: #ffc107;
+    }
+
+    /* FEATURES */
+
+    .feature-section {
+        margin-top: 60px;
+    }
+
+    .section-title {
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: white;
+    }
+
+    .section-subtitle {
+        color: #aaa;
+        margin-bottom: 30px;
+    }
+
+    .feature-card {
+        background: #15151b;
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 18px;
+        padding: 30px;
+        height: 100%;
+        transition: .3s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(255,193,7,.5);
+        box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+
+    .feature-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,193,7,.12);
+        border-radius: 16px;
+        font-size: 30px;
+        margin-bottom: 20px;
+    }
+
+    .feature-card h4 {
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: white;
+    }
+
+    .feature-card p {
+        color: #aaa;
+        line-height: 1.7;
+    }
+
+    /* CTA */
+
+    .cta-section {
+        margin-top: 60px;
+        padding: 45px;
+        background: linear-gradient(135deg, #ffc107, #ff9800);
+        border-radius: 22px;
+        color: #111;
+    }
+
+    .cta-section h2 {
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .cta-section p {
+        color: #222;
+    }
+
+    .cta-btn {
+        display: inline-block;
+        background: #111;
+        color: white;
+        text-decoration: none;
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        margin-top: 15px;
+        transition: .3s;
+    }
+
+    .cta-btn:hover {
+        background: #222;
+        color: #ffc107;
+        transform: translateY(-3px);
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width:768px) {
+
+        .hero-section {
+            padding: 50px 25px;
+        }
+
+        .hero-section h1 {
+            font-size: 38px;
+        }
+
+        .hero-section p {
+            font-size: 16px;
+        }
+
+        .hero-btn,
+        .hero-secondary {
+            margin-bottom: 12px;
+        }
+
+        .cta-section {
+            padding: 30px 20px;
+        }
+    }
+</style>
+
+
+<div class="home-wrapper">
+
+    <!-- HERO SECTION -->
+
+    <section class="hero-section">
+
+        <div class="hero-content">
+
+            <div class="hero-badge">
+                🎬 Your Ultimate Cinema Experience
+            </div>
+
+            <h1>
+                Experience Movies
+                <span>Like Never Before</span>
+            </h1>
+
+            <p>
+                Discover the latest movies, explore showtimes,
+                select your favorite seats and book your movie tickets
+                with CineBook. Enjoy a seamless and exciting
+                cinema experience.
+            </p>
+
+            <a href="/movies/" class="hero-btn">
+                <span>Explore Movies</span>
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="/bookings/" class="hero-secondary">
+                    My Bookings
+                </a>
+
+            {% else %}
+
+                <a href="/accounts/login/" class="hero-secondary">
+                    Sign In
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- FEATURES SECTION -->
+
+    <section class="feature-section">
+
+        <div class="text-center">
+
+            <h2 class="section-title">
+                Why Choose CineBook?
+            </h2>
+
+            <p class="section-subtitle">
+                Everything you need for your next movie experience.
+            </p>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            <!-- FEATURE 1 -->
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+                        🎥
+                    </div>
+
+                    <h4>Latest Movies</h4>
+
+                    <p>
+                        Explore movies, discover new releases
+                        and find your next favorite film.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FEATURE 2 -->
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+                        💺
+                    </div>
+
+                    <h4>Choose Your Seats</h4>
+
+                    <p>
+                        Select your preferred seats and enjoy
+                        your movie with friends and family.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FEATURE 3 -->
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+                        🎟️
+                    </div>
+
+                    <h4>Digital Tickets</h4>
+
+                    <p>
+                        Access your booking information and
+                        digital tickets conveniently.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CTA SECTION -->
+
+    <section class="cta-section text-center">
+
+        <h2>
+            Ready for Your Next Movie?
+        </h2>
+
+        <p>
+            Explore movies and plan your next cinema experience.
+        </p>
+
+        <a href="/movies/" class="cta-btn">
+            Book Your Ticket
+        </a>
+
+    </section>
+
+
+</div>
+
+{% endblock %}

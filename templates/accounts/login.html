@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | CineBook{% endblock %}
+
+{% block content %}
+
+<style>
+    .login-container {
+        max-width: 480px;
+        margin: 40px auto;
+    }
+
+    .login-card {
+        background: #15151b;
+        padding: 40px;
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,.08);
+        box-shadow: 0 15px 40px rgba(0,0,0,.3);
+    }
+
+    .login-title {
+        text-align: center;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .login-title span {
+        color: #ffc107;
+    }
+
+    .login-subtitle {
+        color: #aaa;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .login-card label {
+        color: #ddd;
+        margin-bottom: 8px;
+    }
+
+    .login-card input {
+        width: 100%;
+        padding: 12px;
+        background: #0b0b0f;
+        border: 1px solid #333;
+        border-radius: 10px;
+        color: white;
+        margin-bottom: 20px;
+    }
+
+    .login-card input:focus {
+        outline: none;
+        border-color: #ffc107;
+    }
+
+    .login-submit {
+        width: 100%;
+        background: #ffc107;
+        color: #111;
+        border: none;
+        padding: 13px;
+        border-radius: 10px;
+        font-weight: 700;
+        transition: .3s;
+    }
+
+    .login-submit:hover {
+        background: #ffda55;
+    }
+
+    .login-footer {
+        text-align: center;
+        margin-top: 25px;
+        color: #aaa;
+    }
+
+    .login-footer a {
+        color: #ffc107;
+        text-decoration: none;
+    }
+
+    .error-message {
+        color: #ff6b6b;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <h2 class="login-title">
+            Cine<span>Book</span>
+        </h2>
+
+        <p class="login-subtitle">
+            Login to your account
+        </p>
+
+        {% if form.errors %}
+            <div class="error-message">
+                Invalid username or password.
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="id_username">Username</label>
+
+            <input
+                type="text"
+                name="username"
+                id="id_username"
+                placeholder="Enter your username"
+                required
+                autofocus
+            >
+
+            <label for="id_password">Password</label>
+
+            <input
+                type="password"
+                name="password"
+                id="id_password"
+                placeholder="Enter your password"
+                required
+            >
+
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <button type="submit" class="login-submit">
+                Login
+            </button>
+
+        </form>
+
+        <div class="login-footer">
+            <p>Welcome back to CineBook 🎬</p>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,269 @@
+
+{% extends "base.html" %}
+
+{% block title %}Movies | CineBook{% endblock %}
+
+{% block content %}
+
+<style>
+    .movies-page {
+        padding-bottom: 40px;
+    }
+
+    .movies-header {
+        padding: 45px 30px;
+        background: linear-gradient(135deg, #191920, #0d0d12);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 22px;
+        margin-bottom: 35px;
+    }
+
+    .movies-header h1 {
+        font-weight: 800;
+        font-size: 38px;
+        color: white;
+    }
+
+    .movies-header h1 span {
+        color: #ffc107;
+    }
+
+    .movies-header p {
+        color: #aaa;
+        margin-top: 12px;
+    }
+
+    .movie-card {
+        background: #15151b;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 18px;
+        overflow: hidden;
+        height: 100%;
+        transition: .3s;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-7px);
+        border-color: rgba(255,193,7,.5);
+        box-shadow: 0 15px 35px rgba(0,0,0,.3);
+    }
+
+    .movie-poster {
+        height: 380px;
+        background: #222;
+        overflow: hidden;
+    }
+
+    .movie-poster img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: .4s;
+    }
+
+    .movie-card:hover .movie-poster img {
+        transform: scale(1.05);
+    }
+
+    .poster-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: #ffc107;
+        font-size: 70px;
+        background: linear-gradient(135deg, #222, #111);
+    }
+
+    .movie-info {
+        padding: 22px;
+    }
+
+    .movie-title {
+        color: white;
+        font-weight: 700;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .movie-rating {
+        color: #ffc107;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .movie-description {
+        color: #aaa;
+        font-size: 14px;
+        line-height: 1.7;
+        min-height: 70px;
+    }
+
+    .movie-btn {
+        display: block;
+        text-align: center;
+        background: #ffc107;
+        color: #111;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        margin-top: 20px;
+        transition: .3s;
+    }
+
+    .movie-btn:hover {
+        background: #ffda55;
+        color: #111;
+    }
+
+    .empty-movies {
+        text-align: center;
+        padding: 70px 20px;
+        background: #15151b;
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .empty-movies h3 {
+        color: white;
+    }
+
+    .empty-movies p {
+        color: #aaa;
+    }
+
+    @media(max-width:768px) {
+        .movies-header h1 {
+            font-size: 30px;
+        }
+
+        .movie-poster {
+            height: 320px;
+        }
+    }
+</style>
+
+
+<div class="movies-page">
+
+    <!-- HEADER -->
+
+    <div class="movies-header">
+
+        <h1>
+            Explore <span>Movies</span>
+        </h1>
+
+        <p>
+            Discover your favorite movies and book your seats
+            for the ultimate cinema experience.
+        </p>
+
+    </div>
+
+
+    <!-- MOVIES -->
+
+    {% if movies %}
+
+        <div class="row g-4">
+
+            {% for movie in movies %}
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+
+                    <div class="movie-card">
+
+                        <!-- POSTER -->
+
+                        <div class="movie-poster">
+
+                            {% if movie.poster %}
+
+                                <img
+                                    src="{{ movie.poster.url }}"
+                                    alt="{{ movie.title }}"
+                                >
+
+                            {% else %}
+
+                                <div class="poster-placeholder">
+                                    🎬
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- DETAILS -->
+
+                        <div class="movie-info">
+
+                            <h3 class="movie-title">
+                                {{ movie.title }}
+                            </h3>
+
+
+                            {% if movie.rating %}
+
+                                <div class="movie-rating">
+                                    ⭐ {{ movie.rating }}
+                                </div>
+
+                            {% endif %}
+
+
+                            <p class="movie-description">
+
+                                {% if movie.description %}
+
+                                    {{ movie.description|truncatewords:18 }}
+
+                                {% else %}
+
+                                    Discover this movie and
+                                    enjoy it on the big screen.
+
+                                {% endif %}
+
+                            </p>
+
+
+                            <!-- BOOK BUTTON -->
+
+                            <a
+                                href="/bookings/movie/{{ movie.id }}/shows/"
+                                class="movie-btn"
+                            >
+                                Book Tickets
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-movies">
+
+            <h3>No Movies Available</h3>
+
+            <p>
+                Movies will appear here when they are added.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

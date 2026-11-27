@@ -1,0 +1,281 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="payment-container">
+    <div class="payment-card">
+
+        <!-- Header -->
+        <div class="payment-header">
+            <div class="payment-icon">🎬</div>
+            <h2>Complete Your Booking</h2>
+            <p>Review your booking details before payment</p>
+        </div>
+
+        <!-- Movie Details -->
+        <div class="movie-info">
+            <h3>{{ booking.show.movie.title }}</h3>
+
+            <div class="info-row">
+                <span>📅 Date</span>
+                <span>{{ booking.show.start_time|date:"d M Y" }}</span>
+            </div>
+
+            <div class="info-row">
+                <span>🕒 Time</span>
+                <span>{{ booking.show.start_time|date:"h:i A" }}</span>
+            </div>
+
+            <div class="info-row">
+                <span>🏢 Theatre</span>
+                <span>{{ booking.show.screen.theatre.name }}</span>
+            </div>
+
+            <div class="info-row">
+                <span>🖥 Screen</span>
+                <span>{{ booking.show.screen.name }}</span>
+            </div>
+        </div>
+
+        <!-- Seat Details -->
+        <div class="seat-section">
+            <h4>💺 Selected Seats</h4>
+
+            {% for booking_seat in booking.booking_seats.all %}
+                <div class="seat-row">
+                    <div>
+                        {{ booking_seat.show_seat.seat.row }}{{ booking_seat.show_seat.seat.number }}
+                    </div>
+
+                    <div>
+                        ₹{{ booking_seat.price }}
+                    </div>
+                </div>
+            {% empty %}
+                <p>No seats selected.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Total -->
+        <div class="total-section">
+            <div class="total-row">
+                <span>Total Amount</span>
+                <span class="total-price">₹{{ booking.total_amount }}</span>
+            </div>
+        </div>
+
+        <!-- Payment Status -->
+        <div class="status-box">
+            <span>Payment Status</span>
+            <span class="pending-badge">PENDING</span>
+        </div>
+
+        <!-- Payment Success -->
+        <form method="POST"
+              action="{% url 'payments:payment_success' booking.id %}">
+            {% csrf_token %}
+
+            <button type="submit" class="pay-button">
+                <span>✅</span> Pay Now (Demo)
+            </button>
+        </form>
+
+        <!-- Payment Failure -->
+        <form method="POST"
+              action="{% url 'payments:payment_fail' booking.id %}">
+            {% csrf_token %}
+
+            <button type="submit" class="fail-button">
+                ❌ Simulate Payment Failure
+            </button>
+        </form>
+
+        <!-- Back -->
+        <a href="{% url 'my_bookings' %}" class="back-button">
+            ← Back to My Bookings
+        </a>
+
+        <p class="demo-note">
+            This is a demonstration payment system.
+            No real money will be charged.
+        </p>
+
+    </div>
+</div>
+
+
+<style>
+
+.payment-container {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 15px;
+}
+
+.payment-card {
+    width: 100%;
+    max-width: 550px;
+    background: #161b22;
+    color: #ffffff;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+}
+
+.payment-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.payment-icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.payment-header h2 {
+    margin-bottom: 10px;
+    color: #ffffff;
+}
+
+.payment-header p {
+    color: #9ca3af;
+}
+
+.movie-info {
+    background: #222936;
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.movie-info h3 {
+    color: #ffc107;
+    margin-bottom: 18px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0;
+    color: #d1d5db;
+}
+
+.info-row span:last-child {
+    text-align: right;
+}
+
+.seat-section {
+    margin-bottom: 25px;
+}
+
+.seat-section h4 {
+    margin-bottom: 15px;
+}
+
+.seat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #222936;
+    border-radius: 8px;
+}
+
+.total-section {
+    background: #222936;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.total-price {
+    color: #ffc107;
+    font-size: 24px;
+}
+
+.status-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: #332d15;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.pending-badge {
+    background: #ffc107;
+    color: #000000;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.pay-button,
+.fail-button,
+.back-button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.pay-button {
+    background: #16a34a;
+    color: white;
+}
+
+.pay-button:hover {
+    background: #15803d;
+}
+
+.fail-button {
+    background: #dc2626;
+    color: white;
+}
+
+.fail-button:hover {
+    background: #b91c1c;
+}
+
+.back-button {
+    background: #374151;
+    color: white;
+}
+
+.back-button:hover {
+    background: #4b5563;
+}
+
+.demo-note {
+    color: #9ca3af;
+    text-align: center;
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+</style>
+
+{% endblock %}

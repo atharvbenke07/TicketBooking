@@ -1,0 +1,505 @@
+
+{% extends "base.html" %}
+
+{% block title %}Select Seats | CineBook{% endblock %}
+
+{% block content %}
+
+<div class="container py-5 seat-page">
+
+    <!-- MOVIE DETAILS -->
+    <div class="movie-header text-center mb-5">
+        <span class="badge movie-badge mb-3">BOOK YOUR SEATS</span>
+        <h2 class="movie-title">{{ show.movie.title }}</h2>
+
+        <p class="movie-info">
+            {{ show.screen.theatre.name }} · {{ show.screen.name }}
+        </p>
+
+        <p class="movie-date">
+            <i class="bi bi-calendar-event"></i>
+            {{ show.start_time|date:"d M Y, h:i A" }}
+        </p>
+    </div>
+
+    <!-- SCREEN -->
+    <div class="screen-container mb-5">
+        <div class="cinema-screen"></div>
+        <p class="screen-label">SCREEN</p>
+        <small class="text-secondary">All eyes this way</small>
+    </div>
+
+    <!-- LEGEND -->
+    <div class="seat-legend mb-4">
+
+        <div class="legend-item">
+            <span class="seat available legend-seat"></span>
+            <span>Available</span>
+        </div>
+
+        <div class="legend-item">
+            <span class="seat selected legend-seat"></span>
+            <span>Selected</span>
+        </div>
+
+        <div class="legend-item">
+            <span class="seat booked legend-seat"></span>
+            <span>Booked</span>
+        </div>
+
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-warning">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- SEAT SELECTION -->
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="seat-layout">
+
+            {% for item in seat_items %}
+
+                {% with seat=item.show_seat.seat %}
+
+                    <label class="seat-option">
+
+                        {% if item.show_seat.is_booked %}
+
+                            <input type="checkbox" disabled>
+
+                            <span class="seat booked">
+                                {{ seat.row }}{{ seat.number }}
+                            </span>
+
+                        {% elif item.price == None %}
+
+                            <input type="checkbox" disabled>
+
+                            <span class="seat booked">
+                                {{ seat.row }}{{ seat.number }}
+                            </span>
+
+                        {% else %}
+
+                            <input
+                                type="checkbox"
+                                name="seats"
+                                value="{{ item.show_seat.id }}"
+                                data-price="{{ item.price }}"
+                            >
+
+                            <span class="seat available">
+                                {{ seat.row }}{{ seat.number }}
+                            </span>
+
+                        {% endif %}
+
+                    </label>
+
+                {% endwith %}
+
+            {% empty %}
+
+                <div class="no-seats">
+                    <h5>No seats available</h5>
+                    <p>No seats have been configured for this show.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- BOOKING SUMMARY -->
+        <div class="booking-summary mt-5">
+
+            <div class="summary-header">
+                <h4>Booking Summary</h4>
+                <p>Your selected seats</p>
+            </div>
+
+            <div class="summary-content">
+
+                <div class="summary-row">
+                    <span>Selected Seats</span>
+                    <strong id="selected-count">0</strong>
+                </div>
+
+                <div class="summary-total">
+                    <span>Total Amount</span>
+                    <h3>₹<span id="total-price">0.00</span></h3>
+                </div>
+
+                <button
+                    type="submit"
+                    id="book-button"
+                    class="confirm-button"
+                    disabled
+                >
+                    Confirm Booking
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+
+.seat-page {
+    color: #f8f9fa;
+}
+
+/* MOVIE HEADER */
+
+.movie-header {
+    margin-bottom: 40px;
+}
+
+.movie-badge {
+    background: rgba(212, 175, 55, 0.12);
+    color: #d4af37;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    letter-spacing: 2px;
+    padding: 9px 15px;
+}
+
+.movie-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #f8f9fa;
+}
+
+.movie-info {
+    color: #adb5bd;
+    margin-top: 10px;
+    margin-bottom: 6px;
+}
+
+.movie-date {
+    color: #d4af37;
+    font-weight: 500;
+}
+
+/* CINEMA SCREEN */
+
+.screen-container {
+    text-align: center;
+}
+
+.cinema-screen {
+    width: 80%;
+    max-width: 700px;
+    height: 12px;
+    margin: auto;
+    border-radius: 50%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #d4af37,
+        #fff4c2,
+        #d4af37,
+        transparent
+    );
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.35);
+    transform: perspective(250px) rotateX(-15deg);
+}
+
+.screen-label {
+    color: #d4af37;
+    letter-spacing: 5px;
+    font-size: 13px;
+    margin-top: 22px;
+    font-weight: bold;
+}
+
+/* LEGEND */
+
+.seat-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #adb5bd;
+    font-size: 14px;
+}
+
+.legend-seat {
+    width: 25px !important;
+    height: 23px !important;
+    margin: 0 !important;
+}
+
+/* SEAT LAYOUT */
+
+.seat-layout {
+    max-width: 850px;
+    margin: auto;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 25px 15px;
+}
+
+.seat-option {
+    cursor: pointer;
+    position: relative;
+}
+
+.seat-option input {
+    display: none;
+}
+
+/* SEAT */
+
+.seat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 42px;
+
+    border-radius: 10px 10px 5px 5px;
+    font-size: 11px;
+    font-weight: 700;
+
+    transition: all 0.2s ease;
+    margin: 0;
+
+    user-select: none;
+}
+
+/* AVAILABLE */
+
+.seat.available {
+    background: #1e293b;
+    color: #94a3b8;
+    border: 1px solid #475569;
+}
+
+.seat-option:hover .seat.available {
+    border-color: #d4af37;
+    color: #d4af37;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+}
+
+/* SELECTED */
+
+.seat-option input:checked + .seat {
+    background: #d4af37;
+    border-color: #d4af37;
+    color: #111827;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+    transform: translateY(-2px);
+}
+
+/* BOOKED */
+
+.seat.booked {
+    background: #374151;
+    color: #6b7280;
+    border: 1px solid #374151;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+/* BOOKING SUMMARY */
+
+.booking-summary {
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+
+    background: #111827;
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 18px;
+    overflow: hidden;
+
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.summary-header {
+    padding: 22px 25px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.summary-header h4 {
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #d4af37;
+}
+
+.summary-header p {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.summary-content {
+    padding: 25px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #cbd5e1;
+    margin-bottom: 25px;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 20px;
+    margin-bottom: 25px;
+}
+
+.summary-total span {
+    color: #cbd5e1;
+}
+
+.summary-total h3 {
+    color: #d4af37;
+    font-weight: 800;
+    margin: 0;
+}
+
+/* BUTTON */
+
+.confirm-button {
+    width: 100%;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 10px;
+
+    background: #d4af37;
+    color: #111827;
+
+    font-weight: 800;
+    font-size: 16px;
+
+    transition: all 0.2s ease;
+}
+
+.confirm-button:hover:not(:disabled) {
+    background: #f1cc59;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.2);
+}
+
+.confirm-button:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+/* EMPTY STATE */
+
+.no-seats {
+    text-align: center;
+    color: #9ca3af;
+    padding: 30px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 576px) {
+
+    .movie-title {
+        font-size: 1.6rem;
+    }
+
+    .seat-layout {
+        gap: 8px;
+        padding: 15px 5px;
+    }
+
+    .seat {
+        width: 38px;
+        height: 35px;
+        font-size: 10px;
+    }
+
+    .seat-legend {
+        gap: 15px;
+    }
+
+    .summary-content {
+        padding: 20px;
+    }
+
+}
+
+</style>
+
+<!-- SEAT SELECTION JAVASCRIPT -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const checkboxes = document.querySelectorAll(
+        'input[name="seats"]:not(:disabled)'
+    );
+
+    const countElement = document.getElementById("selected-count");
+    const totalElement = document.getElementById("total-price");
+    const button = document.getElementById("book-button");
+
+    function updateSummary() {
+
+        let total = 0;
+        let count = 0;
+
+        checkboxes.forEach(function (checkbox) {
+
+            if (checkbox.checked) {
+
+                total += parseFloat(checkbox.dataset.price);
+                count++;
+
+            }
+
+        });
+
+        countElement.textContent = count;
+        totalElement.textContent = total.toFixed(2);
+
+        button.disabled = count === 0;
+
+    }
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", updateSummary);
+    });
+
+    updateSummary();
+
+});
+
+</script>
+
+{% endblock %}

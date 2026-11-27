@@ -1,0 +1,697 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} | CineBook{% endblock %}
+
+{% block content %}
+
+<div class="container py-5 movie-details-page">
+
+    <!-- BACK BUTTON -->
+    <div class="mb-4">
+        <a href="{% url 'movie_list' %}" class="back-link">
+            ← Back to Movies
+        </a>
+    </div>
+
+    <!-- MOVIE DETAILS -->
+    <div class="movie-details-card">
+
+        <!-- POSTER -->
+        <div class="poster-container">
+
+            {% if movie.poster %}
+                <img
+                    class="movie-poster"
+                    src="{{ movie.poster.url }}"
+                    alt="{{ movie.title }}"
+                >
+            {% else %}
+                <div class="poster-placeholder">
+                    🎬
+                    <span>No Poster</span>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- MOVIE INFORMATION -->
+        <div class="movie-information">
+
+            <span class="movie-badge">CINEBOOK MOVIE</span>
+
+            <h1>{{ movie.title }}</h1>
+
+            <div class="movie-description">
+                {{ movie.description|default:"No description available." }}
+            </div>
+
+            <div class="movie-meta-grid">
+
+                <div class="meta-item">
+                    <span class="meta-label">DURATION</span>
+                    <span class="meta-value">
+                        {{ movie.duration_minutes }} Minutes
+                    </span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">RELEASE DATE</span>
+                    <span class="meta-value">
+                        {{ movie.release_date|default:"Not available" }}
+                    </span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">CERTIFICATE</span>
+                    <span class="meta-value">
+                        {{ movie.certificate|default:"Not available" }}
+                    </span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">DIRECTOR</span>
+                    <span class="meta-value">
+                        {% if movie.director %}
+                            {{ movie.director.name }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- GENRES -->
+            <div class="movie-extra">
+
+                <h5>Genres</h5>
+
+                <div class="extra-list">
+
+                    {% for genre in movie.genres.all %}
+                        <span class="movie-chip">{{ genre.name }}</span>
+                    {% empty %}
+                        <span class="text-secondary">Not available</span>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- LANGUAGES -->
+            <div class="movie-extra">
+
+                <h5>Languages</h5>
+
+                <div class="extra-list">
+
+                    {% for language in movie.languages.all %}
+                        <span class="movie-chip">{{ language.name }}</span>
+                    {% empty %}
+                        <span class="text-secondary">Not available</span>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- CAST -->
+            <div class="movie-extra">
+
+                <h5>Cast</h5>
+
+                <div class="extra-list">
+
+                    {% for actor in movie.cast_members.all %}
+                        <span class="movie-chip">{{ actor.name }}</span>
+                    {% empty %}
+                        <span class="text-secondary">Not available</span>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- BOOK BUTTON -->
+            <div class="movie-action">
+
+                <a href="{% url 'movie_shows' movie.id %}"
+                   class="book-movie-button">
+
+                    🎟 Book Tickets
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- REVIEWS SECTION -->
+    <div class="reviews-section mt-5">
+
+        <div class="reviews-header">
+
+            <div>
+                <span class="section-label">COMMUNITY</span>
+                <h2>Movie Reviews</h2>
+                <p>What viewers think about this movie.</p>
+            </div>
+
+        </div>
+
+        <!-- REVIEW ACTION -->
+        <div class="review-action mb-4">
+
+            {% if user.is_authenticated %}
+
+                {% if not user_review %}
+
+                    <a href="{% url 'submit_review' movie.pk %}"
+                       class="review-action-button">
+
+                        ✍ Write a Review
+
+                    </a>
+
+                {% else %}
+
+                    <div class="review-note">
+                        You have already submitted a review for this movie.
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <a href="{% url 'login' %}"
+                   class="review-action-button">
+
+                    Login to Write a Review
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <!-- REVIEW LIST -->
+        {% for review in reviews %}
+
+            <div class="review-card">
+
+                <div class="review-top">
+
+                    <div class="review-user">
+
+                        <div class="review-avatar">
+                            {{ review.user.username|first|upper }}
+                        </div>
+
+                        <div>
+                            <h4>{{ review.user.username }}</h4>
+
+                            <span class="review-date">
+                                {{ review.created_at|date:"d M Y" }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="review-rating">
+                        ⭐ {{ review.rating }}/5
+                    </div>
+
+                </div>
+
+                <div class="review-comment">
+                    {{ review.comment }}
+                </div>
+
+                <!-- REVIEW OWNER ACTIONS -->
+                {% if user.is_authenticated and review.user == user %}
+
+                    <div class="review-buttons">
+
+                        <a href="{% url 'edit_review' review.id %}"
+                           class="edit-review-button">
+
+                            Edit Review
+
+                        </a>
+
+                        <a href="{% url 'delete_review' review.id %}"
+                           class="delete-review-button">
+
+                            Delete Review
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-reviews">
+
+                <div class="empty-review-icon">⭐</div>
+
+                <h4>No Reviews Yet</h4>
+
+                <p>
+                    Be the first to share your experience with this movie.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* MAIN */
+
+.movie-details-page {
+    color: #f8fafc;
+}
+
+/* BACK LINK */
+
+.back-link {
+    color: #d4af37;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.back-link:hover {
+    color: #f1cc59;
+}
+
+/* DETAILS CARD */
+
+.movie-details-card {
+    display: flex;
+    gap: 35px;
+    padding: 30px;
+
+    background: #111827;
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 20px;
+
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+/* POSTER */
+
+.poster-container {
+    flex-shrink: 0;
+}
+
+.movie-poster {
+    width: 300px;
+    height: 430px;
+    object-fit: cover;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.poster-placeholder {
+    width: 300px;
+    height: 430px;
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 50px;
+    color: #d4af37;
+}
+
+.poster-placeholder span {
+    font-size: 15px;
+}
+
+/* INFORMATION */
+
+.movie-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.movie-badge {
+    display: inline-block;
+    color: #d4af37;
+    background: rgba(212,175,55,0.12);
+    border: 1px solid rgba(212,175,55,0.25);
+    border-radius: 30px;
+    padding: 8px 13px;
+    letter-spacing: 2px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.movie-information h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin-top: 18px;
+    margin-bottom: 15px;
+}
+
+.movie-description {
+    color: #cbd5e1;
+    line-height: 1.8;
+    font-size: 15px;
+    margin-bottom: 25px;
+}
+
+/* META GRID */
+
+.movie-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.meta-item {
+    background: #1f2937;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.meta-label {
+    color: #d4af37;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.meta-value {
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* EXTRA DETAILS */
+
+.movie-extra {
+    margin-bottom: 22px;
+}
+
+.movie-extra h5 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #e5e7eb;
+}
+
+.extra-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.movie-chip {
+    display: inline-block;
+    padding: 8px 12px;
+    background: rgba(212,175,55,0.08);
+    border: 1px solid rgba(212,175,55,0.2);
+    color: #d4af37;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* BOOK BUTTON */
+
+.movie-action {
+    margin-top: 30px;
+}
+
+.book-movie-button {
+    display: inline-block;
+    background: #d4af37;
+    color: #111827;
+    padding: 15px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 800;
+    transition: 0.2s ease;
+}
+
+.book-movie-button:hover {
+    background: #f1cc59;
+    color: #111827;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(212,175,55,0.2);
+}
+
+/* REVIEWS */
+
+.reviews-section {
+    margin-top: 60px;
+}
+
+.reviews-header {
+    margin-bottom: 25px;
+}
+
+.section-label {
+    color: #d4af37;
+    letter-spacing: 3px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.reviews-header h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-top: 10px;
+}
+
+.reviews-header p {
+    color: #9ca3af;
+}
+
+/* REVIEW ACTION */
+
+.review-action-button {
+    display: inline-block;
+    background: #d4af37;
+    color: #111827;
+    padding: 12px 18px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 800;
+    transition: 0.2s;
+}
+
+.review-action-button:hover {
+    background: #f1cc59;
+    color: #111827;
+}
+
+.review-note {
+    color: #9ca3af;
+    background: #111827;
+    border: 1px solid #374151;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+/* REVIEW CARD */
+
+.review-card {
+    background: #111827;
+    border: 1px solid rgba(212,175,55,0.15);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 20px;
+    transition: 0.2s;
+}
+
+.review-card:hover {
+    border-color: rgba(212,175,55,0.35);
+}
+
+.review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.review-user {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.review-avatar {
+    width: 45px;
+    height: 45px;
+    background: rgba(212,175,55,0.15);
+    color: #d4af37;
+    border: 1px solid rgba(212,175,55,0.25);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.review-user h4 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.review-date {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.review-rating {
+    color: #d4af37;
+    font-weight: 800;
+}
+
+.review-comment {
+    color: #cbd5e1;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+/* REVIEW BUTTONS */
+
+.review-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.edit-review-button,
+.delete-review-button {
+    display: inline-block;
+    padding: 9px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.edit-review-button {
+    background: rgba(212,175,55,0.12);
+    color: #d4af37;
+    border: 1px solid rgba(212,175,55,0.3);
+}
+
+.edit-review-button:hover {
+    background: #d4af37;
+    color: #111827;
+}
+
+.delete-review-button {
+    background: rgba(239,68,68,0.1);
+    color: #f87171;
+    border: 1px solid rgba(239,68,68,0.3);
+}
+
+.delete-review-button:hover {
+    background: #dc3545;
+    color: white;
+}
+
+/* EMPTY REVIEWS */
+
+.empty-reviews {
+    text-align: center;
+    padding: 45px 20px;
+    background: #111827;
+    border: 1px solid rgba(212,175,55,0.15);
+    border-radius: 16px;
+}
+
+.empty-review-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.empty-reviews h4 {
+    font-weight: 800;
+}
+
+.empty-reviews p {
+    color: #9ca3af;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+    .movie-details-card {
+        flex-direction: column;
+    }
+
+    .poster-container {
+        text-align: center;
+    }
+
+    .movie-poster,
+    .poster-placeholder {
+        max-width: 100%;
+        width: 300px;
+        margin: auto;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .movie-details-card {
+        padding: 20px;
+    }
+
+    .movie-information h1 {
+        font-size: 1.8rem;
+    }
+
+    .movie-meta-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .review-card {
+        padding: 20px;
+    }
+
+    .reviews-header h2 {
+        font-size: 1.6rem;
+    }
+
+}
+
+</style>
+
+{% endblock %}

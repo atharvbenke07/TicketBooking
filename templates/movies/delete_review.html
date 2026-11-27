@@ -1,0 +1,156 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .delete-review-wrapper {
+        min-height: 75vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 15px;
+    }
+
+    .delete-review-card {
+        width: 100%;
+        max-width: 500px;
+        background: #1e1e1e;
+        border: 1px solid #343434;
+        border-radius: 20px;
+        padding: 40px 30px;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    }
+
+    .warning-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: rgba(220, 53, 69, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 38px;
+    }
+
+    .delete-review-card h2 {
+        color: #f5c518;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .delete-review-card p {
+        color: #cccccc;
+        font-size: 16px;
+        line-height: 1.7;
+    }
+
+    .movie-name {
+        color: #f5c518;
+        font-weight: bold;
+    }
+
+    .warning-text {
+        color: #ff8585 !important;
+        font-size: 14px !important;
+        margin-top: 15px;
+    }
+
+    .review-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+
+    .review-btn {
+        padding: 12px 22px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .delete-btn {
+        background: #dc3545;
+        color: white;
+    }
+
+    .delete-btn:hover {
+        background: #b02a37;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .cancel-btn {
+        background: #f5c518;
+        color: #111;
+    }
+
+    .cancel-btn:hover {
+        background: #d4a900;
+        color: #111;
+        transform: translateY(-2px);
+    }
+
+    @media(max-width: 500px) {
+        .delete-review-card {
+            padding: 30px 20px;
+        }
+
+        .review-actions {
+            flex-direction: column;
+        }
+
+        .review-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="delete-review-wrapper">
+
+    <div class="delete-review-card">
+
+        <div class="warning-icon">
+            🗑️
+        </div>
+
+        <h2>Delete Review?</h2>
+
+        <p>
+            Are you sure you want to delete your review
+            for <span class="movie-name">{{ review.movie.title }}</span>?
+        </p>
+
+        <p class="warning-text">
+            This action cannot be undone.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="review-actions">
+
+                <button type="submit" class="review-btn delete-btn">
+                    🗑️ Yes, Delete
+                </button>
+
+                <a href="{% url 'movie_detail' review.movie.pk %}"
+                   class="review-btn cancel-btn">
+                    ← Cancel
+                </a>
+
+            </div>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

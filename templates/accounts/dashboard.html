@@ -1,0 +1,125 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}My Account | Ticket Booking{% endblock %}
+
+{% block content %}
+
+<style>
+    .account-dashboard {
+        max-width: 1000px;
+        margin: 40px auto;
+        color: white;
+    }
+
+    .account-header {
+        background: linear-gradient(135deg, #212529, #343a40);
+        padding: 35px;
+        border-radius: 15px;
+        border-left: 5px solid #ffc107;
+        margin-bottom: 30px;
+    }
+
+    .account-header h2 {
+        color: #ffc107;
+    }
+
+    .account-card {
+        background: #212529;
+        border-radius: 15px;
+        padding: 25px;
+        height: 100%;
+        transition: 0.3s;
+        border: 1px solid #343a40;
+    }
+
+    .account-card:hover {
+        transform: translateY(-5px);
+        border-color: #ffc107;
+    }
+
+    .account-card h4 {
+        color: #ffc107;
+    }
+
+    .account-card p {
+        color: #adb5bd;
+    }
+
+    .account-btn {
+        display: inline-block;
+        text-decoration: none;
+        padding: 10px 20px;
+        background: #ffc107;
+        color: black;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+
+    .account-btn:hover {
+        background: #e0a800;
+        color: black;
+    }
+</style>
+
+<div class="account-dashboard">
+
+    <div class="account-header">
+        <h2>My Account</h2>
+        <p class="mb-0">
+            Welcome, {{ user.username }}!
+            Manage your Ticket Booking account.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Profile -->
+        <div class="col-md-6">
+            <div class="account-card">
+                <h4>My Profile</h4>
+                <p>View and update your personal information.</p>
+                <a href="{% url 'profile' %}" class="account-btn">
+                    View Profile
+                </a>
+            </div>
+        </div>
+
+        <!-- Bookings -->
+        <div class="col-md-6">
+            <div class="account-card">
+                <h4>My Bookings</h4>
+                <p>View your movie bookings and tickets.</p>
+                <a href="/bookings/" class="account-btn">
+                    View Bookings
+                </a>
+            </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="col-md-6">
+            <div class="account-card">
+                <h4>Security</h4>
+                <p>Keep your account password secure.</p>
+                <span class="text-secondary">
+                    Password settings coming soon.
+                </span>
+            </div>
+        </div>
+
+        <!-- Account Info -->
+        <div class="col-md-6">
+            <div class="account-card">
+                <h4>Account Information</h4>
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Email:</strong> {{ user.email|default:"Not provided" }}</p>
+                <p><strong>Role:</strong> {{ user.profile.get_role_display }}</p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+```

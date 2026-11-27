@@ -1,0 +1,781 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Bookings | CineBook{% endblock %}
+
+{% block content %}
+
+<div class="container py-5 booking-page">
+
+    <!-- PAGE HEADER -->
+    <div class="booking-header mb-5">
+        <span class="booking-label">YOUR CINEMA JOURNEY</span>
+        <h2>My Bookings</h2>
+        <p>Manage your reservations and access your movie tickets.</p>
+    </div>
+
+    {% if bookings %}
+
+        {% for booking in bookings %}
+
+            <div class="booking-card mb-4">
+
+                <!-- CARD HEADER -->
+                <div class="booking-card-header">
+
+                    <div>
+                        <span class="small-label">MOVIE</span>
+                        <h3>{{ booking.show.movie.title }}</h3>
+                    </div>
+
+                    <div>
+
+                        {% if booking.status == "confirmed" %}
+                            <span class="status-badge confirmed">CONFIRMED</span>
+
+                        {% elif booking.status == "pending" %}
+                            <span class="status-badge pending">PENDING</span>
+
+                        {% elif booking.status == "cancelled" %}
+                            <span class="status-badge cancelled">CANCELLED</span>
+
+                        {% else %}
+                            <span class="status-badge other">
+                                {{ booking.status|upper }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <!-- BOOKING DETAILS -->
+                <div class="booking-details">
+
+                    <div class="detail-item">
+                        <span class="detail-label">Booking ID</span>
+                        <span class="detail-value">{{ booking.id }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Booking Code</span>
+                        <span class="detail-value code-value">
+                            {{ booking.booking_code }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Booking Date</span>
+                        <span class="detail-value">
+                            {{ booking.created_at|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Show Date & Time</span>
+                        <span class="detail-value">
+                            {{ booking.show.start_time|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Theatre</span>
+                        <span class="detail-value">
+                            {{ booking.show.screen.theatre.name }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Screen</span>
+                        <span class="detail-value">
+                            {{ booking.show.screen.name }}
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- SEATS -->
+                <div class="seats-section">
+
+                    <span class="section-title">YOUR SEATS</span>
+
+                    <div class="seat-list">
+
+                        {% for booking_seat in booking.booking_seats.all %}
+
+                            <span class="seat-chip">
+                                {{ booking_seat.show_seat.seat.row }}{{ booking_seat.show_seat.seat.number }}
+                            </span>
+
+                        {% empty %}
+
+                            <span class="text-muted">No seats found.</span>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <!-- AMOUNT AND PAYMENT -->
+                <div class="amount-section">
+
+                    <div class="amount-box">
+                        <span class="detail-label">TOTAL AMOUNT</span>
+                        <h3>₹{{ booking.total_amount }}</h3>
+                    </div>
+
+                    <div class="payment-box">
+
+                        <span class="detail-label">PAYMENT STATUS</span>
+
+                        {% if booking.payment %}
+
+                            {% if booking.payment.status == "success" %}
+                                <span class="payment-status paid">PAID</span>
+
+                            {% elif booking.payment.status == "pending" %}
+                                <span class="payment-status payment-pending">PENDING</span>
+
+                            {% elif booking.payment.status == "failed" %}
+                                <span class="payment-status payment-failed">FAILED</span>
+
+                            {% else %}
+                                <span class="payment-status payment-other">
+                                    {{ booking.payment.status|upper }}
+                                </span>
+                            {% endif %}
+
+                        {% else %}
+
+                            <span class="payment-status payment-other">
+                                NO PAYMENT RECORD
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <!-- ELECTRONIC TICKET -->
+                {% if booking.status == "confirmed" %}
+
+                    {% if booking.ticket %}
+
+                        <div class="ticket-panel">
+
+                            <div class="ticket-heading">
+                                <div>
+                                    <span class="ticket-label">CINEBOOK</span>
+                                    <h4>Electronic Ticket</h4>
+                                </div>
+
+                                {% if booking.ticket.checked_in %}
+                                    <span class="ticket-status checked-in">
+                                        CHECKED IN
+                                    </span>
+                                {% else %}
+                                    <span class="ticket-status valid">
+                                        VALID TICKET
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="ticket-content">
+
+                                <div class="ticket-details">
+
+                                    <div class="detail-item">
+                                        <span class="detail-label">Ticket Number</span>
+                                        <span class="detail-value">
+                                            {{ booking.ticket.ticket_number }}
+                                        </span>
+                                    </div>
+
+                                    {% if booking.ticket.checked_in %}
+
+                                        <div class="detail-item">
+                                            <span class="detail-label">Checked In At</span>
+                                            <span class="detail-value">
+                                                {{ booking.ticket.checked_in_at|date:"d M Y, h:i A" }}
+                                            </span>
+                                        </div>
+
+                                    {% endif %}
+
+                                    <div class="ticket-note">
+                                        Please present your ticket at the cinema entrance.
+                                    </div>
+
+                                </div>
+
+                                {% if booking.qr_code_data %}
+
+                                    <div class="qr-wrapper">
+                                        <img
+                                            src="{{ booking.qr_code_data }}"
+                                            alt="Ticket QR Code"
+                                            class="ticket-qr"
+                                        >
+
+                                        <span>SCAN YOUR TICKET</span>
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                            <a
+                                href="{% url 'bookings:download_ticket_pdf' booking.id %}"
+                                class="download-ticket"
+                            >
+                                Download PDF Ticket
+                            </a>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="ticket-warning">
+                            Your booking is confirmed, but your ticket has not been generated yet.
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+                <!-- CANCEL BOOKING -->
+                {% if booking.status == "pending" %}
+
+                    <div class="cancel-section">
+
+                        <form
+                            method="POST"
+                            action="{% url 'bookings:cancel_booking' booking.id %}"
+                        >
+
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="cancel-button"
+                                onclick="return confirm('Are you sure you want to cancel this booking?');"
+                            >
+                                Cancel Booking
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <!-- EMPTY BOOKINGS -->
+        <div class="empty-bookings">
+
+            <div class="empty-icon">🎬</div>
+
+            <h3>No bookings yet</h3>
+
+            <p>
+                You haven't booked any movie tickets yet.
+                Your bookings will appear here.
+            </p>
+
+            <a href="{% url 'movie_list' %}" class="browse-button">
+                Explore Movies
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<style>
+
+/* PAGE */
+
+.booking-page {
+    color: #f8fafc;
+}
+
+.booking-header {
+    text-align: center;
+}
+
+.booking-label {
+    display: inline-block;
+    color: #d4af37;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.booking-header h2 {
+    font-weight: 800;
+    font-size: 2.3rem;
+}
+
+.booking-header p {
+    color: #9ca3af;
+}
+
+/* BOOKING CARD */
+
+.booking-card {
+    background: #111827;
+    border: 1px solid rgba(212,175,55,0.18);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    transition: 0.25s ease;
+}
+
+.booking-card:hover {
+    border-color: rgba(212,175,55,0.45);
+    transform: translateY(-2px);
+}
+
+/* HEADER */
+
+.booking-card-header {
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: rgba(212,175,55,0.03);
+}
+
+.small-label {
+    color: #d4af37;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.booking-card-header h3 {
+    font-weight: 800;
+    margin-top: 8px;
+    margin-bottom: 0;
+    font-size: 1.5rem;
+}
+
+/* BOOKING STATUS */
+
+.status-badge {
+    display: inline-block;
+    padding: 9px 14px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.confirmed {
+    color: #4ade80;
+    background: rgba(34,197,94,0.12);
+    border: 1px solid rgba(34,197,94,0.3);
+}
+
+.pending {
+    color: #fbbf24;
+    background: rgba(251,191,36,0.12);
+    border: 1px solid rgba(251,191,36,0.3);
+}
+
+.cancelled {
+    color: #f87171;
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.3);
+}
+
+.other {
+    color: #cbd5e1;
+    background: rgba(148,163,184,0.1);
+}
+
+/* DETAILS GRID */
+
+.booking-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    padding: 25px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.detail-label {
+    color: #9ca3af;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.detail-value {
+    color: #f8fafc;
+    font-weight: 600;
+    font-size: 14px;
+    word-break: break-word;
+}
+
+.code-value {
+    color: #d4af37;
+}
+
+/* SEATS */
+
+.seats-section {
+    padding: 0 25px 25px;
+}
+
+.section-title {
+    display: block;
+    color: #d4af37;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+}
+
+.seat-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.seat-chip {
+    padding: 9px 16px;
+    background: rgba(212,175,55,0.12);
+    color: #d4af37;
+    border: 1px solid rgba(212,175,55,0.35);
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+/* AMOUNT */
+
+.amount-section {
+    margin: 0 25px 25px;
+    padding: 20px;
+    border-radius: 14px;
+    background: #1f2937;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.amount-box h3 {
+    color: #d4af37;
+    font-weight: 800;
+    margin: 8px 0 0;
+}
+
+.payment-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.payment-status {
+    display: inline-block;
+    width: fit-content;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.paid {
+    background: rgba(34,197,94,0.12);
+    color: #4ade80;
+}
+
+.payment-pending {
+    background: rgba(251,191,36,0.12);
+    color: #fbbf24;
+}
+
+.payment-failed {
+    background: rgba(239,68,68,0.12);
+    color: #f87171;
+}
+
+.payment-other {
+    background: rgba(148,163,184,0.12);
+    color: #cbd5e1;
+}
+
+/* TICKET PANEL */
+
+.ticket-panel {
+    margin: 25px;
+    border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 16px;
+    background: rgba(212,175,55,0.04);
+    overflow: hidden;
+}
+
+.ticket-heading {
+    padding: 22px;
+    border-bottom: 1px solid rgba(212,175,55,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.ticket-label {
+    color: #d4af37;
+    letter-spacing: 3px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ticket-heading h4 {
+    margin: 8px 0 0;
+    font-weight: 800;
+}
+
+.ticket-status {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.valid {
+    background: rgba(59,130,246,0.12);
+    color: #60a5fa;
+}
+
+.checked-in {
+    background: rgba(34,197,94,0.12);
+    color: #4ade80;
+}
+
+.ticket-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 25px;
+}
+
+.ticket-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ticket-note {
+    color: #9ca3af;
+    font-size: 13px;
+    max-width: 350px;
+}
+
+.qr-wrapper {
+    text-align: center;
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.ticket-qr {
+    width: 180px;
+    max-width: 100%;
+    display: block;
+}
+
+.qr-wrapper span {
+    color: #111827;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+/* DOWNLOAD BUTTON */
+
+.download-ticket {
+    display: block;
+    margin: 0 25px 25px;
+    padding: 14px;
+    text-align: center;
+    text-decoration: none;
+    background: #d4af37;
+    color: #111827;
+    font-weight: 800;
+    border-radius: 10px;
+    transition: 0.2s ease;
+}
+
+.download-ticket:hover {
+    background: #f1cc59;
+    color: #111827;
+    transform: translateY(-2px);
+}
+
+/* CANCEL */
+
+.cancel-section {
+    padding: 0 25px 25px;
+}
+
+.cancel-button {
+    border: 1px solid #ef4444;
+    background: rgba(239,68,68,0.08);
+    color: #f87171;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.cancel-button:hover {
+    background: #ef4444;
+    color: white;
+}
+
+/* WARNINGS */
+
+.ticket-warning {
+    margin: 25px;
+    padding: 15px;
+    border-radius: 10px;
+    color: #fbbf24;
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.2);
+}
+
+/* EMPTY STATE */
+
+.empty-bookings {
+    text-align: center;
+    background: #111827;
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 20px;
+    padding: 60px 25px;
+}
+
+.empty-icon {
+    font-size: 55px;
+    margin-bottom: 20px;
+}
+
+.empty-bookings h3 {
+    font-weight: 800;
+}
+
+.empty-bookings p {
+    color: #9ca3af;
+    margin: 15px 0 25px;
+}
+
+.browse-button {
+    display: inline-block;
+    background: #d4af37;
+    color: #111827;
+    padding: 13px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 800;
+}
+
+.browse-button:hover {
+    background: #f1cc59;
+    color: #111827;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .booking-details {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .booking-header h2 {
+        font-size: 1.8rem;
+    }
+
+    .ticket-content {
+        justify-content: center;
+    }
+
+    .ticket-details {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .booking-details {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-card-header {
+        padding: 20px;
+    }
+
+    .booking-details {
+        padding: 20px;
+    }
+
+    .seats-section {
+        padding: 0 20px 20px;
+    }
+
+    .amount-section {
+        margin: 0 20px 20px;
+    }
+
+    .ticket-panel {
+        margin: 20px;
+    }
+
+    .ticket-heading,
+    .ticket-content {
+        padding: 20px;
+    }
+
+    .download-ticket {
+        margin: 0 20px 20px;
+    }
+
+    .cancel-section {
+        padding: 0 20px 20px;
+    }
+
+}
+
+</style>
+
+{% endblock %}
